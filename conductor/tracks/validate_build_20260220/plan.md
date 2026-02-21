@@ -6,9 +6,9 @@ This plan outlines the steps for validating the current TypeTutor codebase and e
 
 ## Phase 1: Environment Validation and Dockerized Windows Build
 
-- [ ] **Task: Verify Python environment and dependencies**
-    - [ ] Create a Python script to check for all imports in `requirements.txt`
-    - [ ] Run the script to confirm the `venv` is complete
+- [x] **Task: Verify Python environment and dependencies** 478e1e1
+    - [x] Create a Python script to check for all imports in `requirements.txt`
+    - [x] Run the script to confirm the `venv` is complete
 - [ ] **Task: Create Dockerfile for Windows Build**
     - [ ] Create `Dockerfile.win` based on a Windows cross-compilation image (e.g., `cdrx/pyinstaller-windows`)
     - [ ] Configure the Dockerfile to include dependencies and resources
