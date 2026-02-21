@@ -9,10 +9,10 @@ This plan outlines the steps for validating the current TypeTutor codebase and e
 - [x] **Task: Verify Python environment and dependencies** 478e1e1
     - [x] Create a Python script to check for all imports in `requirements.txt`
     - [x] Run the script to confirm the `venv` is complete
-- [ ] **Task: Create Dockerfile for Windows Build**
+- [x] **Task: Create Dockerfile for Windows Build** dcee465
     - [ ] Create `Dockerfile.win` based on a Windows cross-compilation image (e.g., `cdrx/pyinstaller-windows`)
     - [ ] Configure the Dockerfile to include dependencies and resources
-- [ ] **Task: Execute Windows Build using Docker**
+- [~] **Task: Execute Windows Build using Docker**
     - [ ] Build the Docker image and run it to generate `dist/TypingTutor.exe`
     - [ ] Verify the output artifact exists and has a reasonable file size
 - [ ] **Task: Conductor - User Manual Verification 'Phase 1: Environment & Build' (Protocol in workflow.md)**
