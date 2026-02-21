@@ -1,18 +1,21 @@
 # Implementation Plan: Validate and Build for Windows
 
-This plan outlines the steps for validating the current TypeTutor codebase and ensuring a stable build for Windows.
+This plan outlines the steps for validating the current TypeTutor codebase and ensuring a stable, Docker-based build for Windows.
 
 ---
 
-## Phase 1: Environment and Dependency Validation
+## Phase 1: Environment Validation and Dockerized Windows Build
 
 - [ ] **Task: Verify Python environment and dependencies**
     - [ ] Create a Python script to check for all imports in `requirements.txt`
     - [ ] Run the script to confirm the `venv` is complete
-- [ ] **Task: Audit project structure and assets**
-    - [ ] List all required files in `data/levels` and `assets`
-    - [ ] Verify each file is readable by the application logic
-- [ ] **Task: Conductor - User Manual Verification 'Phase 1: Environment' (Protocol in workflow.md)**
+- [ ] **Task: Create Dockerfile for Windows Build**
+    - [ ] Create `Dockerfile.win` based on a Windows cross-compilation image (e.g., `cdrx/pyinstaller-windows`)
+    - [ ] Configure the Dockerfile to include dependencies and resources
+- [ ] **Task: Execute Windows Build using Docker**
+    - [ ] Build the Docker image and run it to generate `dist/TypingTutor.exe`
+    - [ ] Verify the output artifact exists and has a reasonable file size
+- [ ] **Task: Conductor - User Manual Verification 'Phase 1: Environment & Build' (Protocol in workflow.md)**
 
 ## Phase 2: Functionality Testing and Unit Tests
 
@@ -31,11 +34,11 @@ This plan outlines the steps for validating the current TypeTutor codebase and e
     - [ ] Verify 5 levels, lesson randomization, and progress saving
 - [ ] **Task: Conductor - User Manual Verification 'Phase 2: Functionality' (Protocol in workflow.md)**
 
-## Phase 3: Windows Build Process
+## Phase 3: CI/CD Integration and Final Validation
 
-- [ ] **Task: Execute Windows Build**
-    - [ ] Run PyInstaller with `typing_tutor.spec`
-    - [ ] Verify `dist/TypingTutor.exe` is generated
-- [ ] **Task: Validate Standalone Executable**
-    - [ ] Run the EXE and verify it loads correctly on a fresh Windows system
-- [ ] **Task: Conductor - User Manual Verification 'Phase 3: Build' (Protocol in workflow.md)**
+- [ ] **Task: Integrate Dockerized Windows Build into GitHub Actions**
+    - [ ] Update `.github/workflows/release.yml` to use `Dockerfile.win` for the Windows build job
+    - [ ] Ensure consistent output naming across environments
+- [ ] **Task: Validate Standalone Executable on Target OS**
+    - [ ] Confirm the EXE loads correctly on a fresh Windows system
+- [ ] **Task: Conductor - User Manual Verification 'Phase 3: Integration' (Protocol in workflow.md)**

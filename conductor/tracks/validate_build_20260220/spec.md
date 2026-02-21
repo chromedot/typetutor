@@ -1,26 +1,26 @@
 # Track Specification: Validate and Build for Windows
 
 ## Overview
-This track focuses on ensuring the TypeTutor application is fully functional in its current state and that the build process for Windows (using PyInstaller) is reliable and repeatable. This is a foundational track before introducing new AI-powered features.
+This track ensures the TypeTutor application is fully functional and establishes a reliable, containerized build process for Windows that can be used both locally and in CI/CD environments.
 
 ## Scope
-- Validate the local development environment and all Python dependencies.
-- Perform a complete audit of all data and asset files.
-- Establish initial unit testing for core business logic (`typing_session.py`, `level_manager.py`) with >80% coverage.
-- Perform manual verification of the UI on a Windows environment.
-- Execute and validate the Windows build process, resulting in a standalone executable.
+- Validate the local development environment and dependencies.
+- Implement a Docker-based Windows build process (using a `Dockerfile.win` for cross-compilation).
+- Ensure the same Dockerfile is used for local builds and GitHub Actions CI/CD.
+- Establish initial unit testing for core logic (`typing_session.py`, `level_manager.py`) with >80% coverage.
+- Perform manual and automated verification of the build artifact.
 
 ## Acceptance Criteria
-1.  All Python dependencies listed in `requirements.txt` are correctly installed and importable.
-2.  All 25 lessons across 5 levels are present and readable by the application.
-3.  Core application logic is covered by unit tests with at least 80% coverage.
-4.  The application launches and all levels can be completed successfully.
-5.  A standalone `.exe` is generated on Windows that runs without needing the source code or a virtual environment.
+1.  All Python dependencies in `requirements.txt` are correctly installed and verified.
+2.  A `Dockerfile.win` is created and successfully builds a standalone `.exe` for Windows.
+3.  The build process is integrated into `.github/workflows/release.yml`, using the Dockerfile to generate release artifacts.
+4.  Core application logic has unit tests with at least 80% coverage.
+5.  A standalone `.exe` is generated that runs correctly on a Windows environment.
 
 ## Key Files
 - `src/main.py`
 - `src/typing_session.py`
 - `src/level_manager.py`
-- `data/levels/`
+- `Dockerfile.win`
+- `.github/workflows/release.yml`
 - `typing_tutor.spec`
-- `build.bat`
