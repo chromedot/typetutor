@@ -4,4 +4,3 @@ dist
 .git
 __pycache__
 *.pyc
-*.spec

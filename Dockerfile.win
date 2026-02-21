@@ -1,21 +1,51 @@
 # Dockerfile for cross-compiling TypeTutor for Windows
-# This Dockerfile uses the cdrx/pyinstaller-windows image to build a Windows executable on Linux.
+# This Dockerfile starts from debian:bookworm-slim and sets up Wine for Windows builds.
 
-FROM cdrx/pyinstaller-windows:python3.11
+FROM debian:bookworm-slim
 
-# Set the working directory inside the container
+# Set environment variables for non-interactive installation
+ENV DEBIAN_FRONTEND=noninteractive
+ENV WINEPREFIX=/root/.wine
+ENV WINEARCH=win64
+ENV WINEDEBUG=-all
+
+# Install prerequisites and WineHQ repository
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    wget \
+    ca-certificates \
+    gnupg2 \
+    software-properties-common \
+    curl \
+    unzip \
+    xz-utils \
+    build-essential \
+    && dpkg --add-architecture i386 && \
+    mkdir -pm755 /etc/apt/keyrings && \
+    wget -O /etc/apt/keyrings/winehq-archive.key https://dl.winehq.org/wine-builds/winehq.key && \
+    wget -NP /etc/apt/sources.list.d/ https://dl.winehq.org/wine-builds/debian/dists/bookworm/winehq-bookworm.sources && \
+    apt-get update && \
+    apt-get install -y --install-recommends winehq-stable && \
+    rm -rf /var/lib/apt/lists/*
+
+# Download and install Windows Python 3.11 in Wine
+# Using 3.11.9 to match the project's target
+RUN curl -Lo /tmp/python-installer.exe https://www.python.org/ftp/python/3.11.9/python-3.11.9-amd64.exe && \
+    wine /tmp/python-installer.exe /quiet InstallAllUsers=1 PrependPath=1 && \
+    rm /tmp/python-installer.exe
+
+# Set the working directory
 WORKDIR /src
 
-# Copy the requirements file and install dependencies
-# The base image handles pip installation if requirements.txt is present in /src
+# Copy requirements and install them inside Wine's Python
 COPY requirements.txt .
+RUN wine python -m pip install --upgrade pip && \
+    wine python -m pip install pyinstaller && \
+    wine python -m pip install -r requirements.txt
 
-# Copy the source code and data
+# Copy source code and resources
 COPY src/ ./src/
 COPY data/ ./data/
 COPY typing_tutor.spec .
 
-# The entrypoint of the base image will run pyinstaller on the spec file
-# We can also override it if needed, but let's try the default first.
-# If we need a custom command, we can use:
-# ENTRYPOINT ["pyinstaller", "--clean", "typing_tutor.spec"]
+# Build the executable using PyInstaller within Wine
+ENTRYPOINT ["wine", "pyinstaller", "--clean", "typing_tutor.spec"]
