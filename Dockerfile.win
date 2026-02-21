@@ -1,0 +1,21 @@
+# Dockerfile for cross-compiling TypeTutor for Windows
+# This Dockerfile uses the cdrx/pyinstaller-windows image to build a Windows executable on Linux.
+
+FROM cdrx/pyinstaller-windows:python3.11
+
+# Set the working directory inside the container
+WORKDIR /src
+
+# Copy the requirements file and install dependencies
+# The base image handles pip installation if requirements.txt is present in /src
+COPY requirements.txt .
+
+# Copy the source code and data
+COPY src/ ./src/
+COPY data/ ./data/
+COPY typing_tutor.spec .
+
+# The entrypoint of the base image will run pyinstaller on the spec file
+# We can also override it if needed, but let's try the default first.
+# If we need a custom command, we can use:
+# ENTRYPOINT ["pyinstaller", "--clean", "typing_tutor.spec"]
