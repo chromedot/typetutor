@@ -36,7 +36,7 @@ A beautiful typing tutor application with a vintage Compaq Presario keyboard aes
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/yourusername/typetutor.git
+   git clone https://github.com/chromedot/typetutor.git
    cd typetutor
    ```
 

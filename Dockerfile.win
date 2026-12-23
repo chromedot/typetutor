@@ -1,7 +1,7 @@
 # Dockerfile for cross-compiling TypeTutor for Windows
-# This Dockerfile starts from debian:bookworm-slim and sets up Wine for Windows builds.
+# This version uses embeddable Python to avoid installer crashes under emulation.
 
-FROM debian:bookworm-slim
+FROM --platform=linux/amd64 debian:bookworm-slim
 
 # Set environment variables for non-interactive installation
 ENV DEBIAN_FRONTEND=noninteractive
@@ -9,7 +9,7 @@ ENV WINEPREFIX=/root/.wine
 ENV WINEARCH=win64
 ENV WINEDEBUG=-all
 
-# Install prerequisites and WineHQ repository
+# Install prerequisites and Wine
 RUN apt-get update && apt-get install -y --no-install-recommends \
     wget \
     ca-certificates \
@@ -17,8 +17,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     software-properties-common \
     curl \
     unzip \
-    xz-utils \
-    build-essential \
+    xvfb \
     && dpkg --add-architecture i386 && \
     mkdir -pm755 /etc/apt/keyrings && \
     wget -O /etc/apt/keyrings/winehq-archive.key https://dl.winehq.org/wine-builds/winehq.key && \
@@ -27,25 +26,33 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     apt-get install -y --install-recommends winehq-stable && \
     rm -rf /var/lib/apt/lists/*
 
-# Download and install Windows Python 3.11 in Wine
-# Using 3.11.9 to match the project's target
-RUN curl -Lo /tmp/python-installer.exe https://www.python.org/ftp/python/3.11.9/python-3.11.9-amd64.exe && \
-    wine /tmp/python-installer.exe /quiet InstallAllUsers=1 PrependPath=1 && \
-    rm /tmp/python-installer.exe
-
 # Set the working directory
 WORKDIR /src
 
-# Copy requirements and install them inside Wine's Python
+# Download and extract embeddable Python
+# This bypasses the installer GUI/service which often crashes in QEMU
+RUN curl -Lo /tmp/python.zip https://www.python.org/ftp/python/3.11.9/python-3.11.9-embed-amd64.zip && \
+    mkdir -p /root/.wine/drive_c/Python311 && \
+    unzip /tmp/python.zip -d /root/.wine/drive_c/Python311 && \
+    rm /tmp/python.zip
+
+# Enable site-packages in the embeddable Python environment
+RUN sed -i 's/#import site/import site/' /root/.wine/drive_c/Python311/python311._pth
+
+# Install pip for the embeddable Python
+RUN curl -Lo /tmp/get-pip.py https://bootstrap.pypa.io/get-pip.py && \
+    wine /root/.wine/drive_c/Python311/python.exe /tmp/get-pip.py && \
+    rm /tmp/get-pip.py
+
+# Install dependencies
 COPY requirements.txt .
-RUN wine python -m pip install --upgrade pip && \
-    wine python -m pip install pyinstaller && \
-    wine python -m pip install -r requirements.txt
+RUN wine /root/.wine/drive_c/Python311/python.exe -m pip install pyinstaller && \
+    wine /root/.wine/drive_c/Python311/python.exe -m pip install -r requirements.txt
 
 # Copy source code and resources
 COPY src/ ./src/
 COPY data/ ./data/
 COPY typing_tutor.spec .
 
-# Build the executable using PyInstaller within Wine
-ENTRYPOINT ["wine", "pyinstaller", "--clean", "typing_tutor.spec"]
+# Build the executable using PyInstaller
+ENTRYPOINT ["wine", "/root/.wine/drive_c/Python311/python.exe", "-m", "PyInstaller", "--clean", "typing_tutor.spec"]

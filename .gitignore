@@ -48,3 +48,7 @@ htmlcov/
 *.tmp
 *.bak
 *.old
+
+# Local settings and API keys
+.env*
+!.env.example
