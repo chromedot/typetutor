@@ -5,6 +5,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     python3 \
     python3-pip \
     python3-venv \
+    libpython3.11 \
+    binutils \
     libxcb-cursor0 \
     libxcb-icccm4 \
     libxcb-keysyms1 \
